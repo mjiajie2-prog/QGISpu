@@ -2,9 +2,8 @@
 
 **把"地理环境越相似，目标属性越相似"变成可复现、可批量、可引用的 GIS 算子。**
 
-[![QGIS](https://img.shields.io/badge/QGIS-3.34%20LTR%20–%204.x-1f6f78)](https://qgis.org)
+[![QGIS](https://img.shields.io/badge/QGIS-3.44.14%20tested-1f6f78)](https://qgis.org)
 [![License: GPL v2+](https://img.shields.io/badge/License-GPL--2.0--or--later-blue)](LICENSE)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.XXXXXXX-lightgrey)](#引用)
 
 ---
 
@@ -42,7 +41,7 @@ Geo3Law 提供八个 Processing 算法加一个引导式面板：
 QGIS → 插件 → 管理并安装插件 → 搜索 "Geo3Law" → 安装
 ```
 
-或从 ZIP 安装（`dist/geo3law-0.1.3.zip`），或用命令行：
+或在“从 ZIP 安装”中选择发行包 `geo3law-0.1.3.zip`，或用命令行：
 
 ```bash
 qgis_process plugins enable geo3law
@@ -54,7 +53,7 @@ qgis_process run geo3law:geo3law_predict \
     --OUTPUT=/data/pred.tif
 ```
 
-要求 QGIS ≥ 3.34 LTR；`metadata.txt` 声明 `supportsQt6=True`，兼容 4.x。
+要求 QGIS ≥ 3.34。当前已在 QGIS 3.44.14 中运行内置自检；QGIS 4/Qt6 尚未实测。
 
 ---
 
@@ -69,24 +68,9 @@ qgis_process run geo3law:geo3law_predict \
 
 ---
 
-## 先看效果：一键示范（约 40 秒）
+## 示例数据
 
-不想先准备数据？仓库里带一套带**采样偏倚**的示范数据（`demo/data/`：508×507 @30 m 小流域，
-5 个地形协变量，160 个训练点 + 40 个独立验证点，目标为土壤有机碳），已提交进仓库，开箱即用：
-
-```bash
-cd demo && run_all.bat      # 8 个算法、共 10 次调用，结果写入 demo/results/
-```
-
-结果（每个数字都由 `demo/results/` 里的溯源记录给出，重跑可直接逐位比对）：
-
-| 指标 | 数值 |
-|---|---|
-| 独立验证（40 点，模型从未见过） | R² = 0.693，RMSE = 1.148 g/kg |
-| 留一交叉验证（n = 158） | R² = 0.717，RMSE = 1.124 g/kg |
-| IDW 基线（k=12, p=2，同 40 个验证点） | R² = 0.137，RMSE = 1.976 g/kg |
-| 分类 4 级（侵蚀等级，LOO n = 158） | OA = 0.785，Kappa = 0.698 |
-| 外推覆盖 | 独立验证点 sim_max 的 p10 = 0.803；预测图外推像元占 3.63% |
+当前公开源码仓库和插件 ZIP 只包含插件本体，不包含示范数据、运行结果或 `demo/` 目录。
 
 第三行是这份数据的要点：同一批验证点上，IDW 的 R² 只有 0.137，按环境相似性推断是 0.693。
 相邻样点分处谷底与坡面时，地理距离本身就不可靠，而环境相似性仍然有效。
@@ -125,15 +109,16 @@ cd demo && run_all.bat      # 8 个算法、共 10 次调用，结果写入 demo
 
 ## 验证
 
-不写"经过充分测试"，只给可重跑的数字：
+内置自检可在启用插件的 QGIS 环境运行：
 
 ```bash
-cd demo && run_all.bat              # 真实 QGIS 跑全部 8 个算法，共 10 次调用
-python -m geo3law.core.selftest     # 19 项算法断言，不需要 QGIS
+qgis_process run geo3law:geo3law_selftest -- OUTPUT_TABLE=geo3law-selftest.gpkg
 ```
 
-当前状态（QGIS 3.44.14 / Python 3.12 / numpy 2.4.6）：**19/19 自检通过、
-8/8 算法端到端通过（`EXIT=0` × 10）、示范数据全流程通过**。
+在 QGIS 3.44.14 / Python 3.12.14 中运行结果为 **19/19 自检通过**。这是无头 Processing 自检；
+它不代表 Dock 面板的 GUI 验收，也不代表 QGIS 4/Qt6 已实测。
+
+下面的独立回归测试和合成数据基准属于 0.1.3 开发期记录；相应测试台、示范数据和运行结果未包含在当前公开仓库或插件包中，无法从此仓库直接复现。
 
 0.1.3 是一次**对抗性回归**：另写了四套独立测试台（不复用插件自带断言，属开发期工具，不随插件包分发），
 用循环写成的暴力参考实现逐位对照相似度/预测/指标，并故意喂 NULL 目标、
@@ -217,8 +202,7 @@ geo3law/
   author = {{Geo3Law Contributors}},
   year   = {2026},
   version= {0.1.3},
-  doi    = {10.5281/zenodo.XXXXXXX},
-  url    = {https://github.com/geo3law/geo3law}
+  url    = {https://github.com/mjiajie2-prog/QGISpu}
 }
 ```
 
