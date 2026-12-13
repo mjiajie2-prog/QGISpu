@@ -49,7 +49,6 @@ def layer_crs(obj):
                 from ..compat import log_warning
 
                 log_warning("Could not read layer CRS via %s: %s" % (attr, exc))
-                continue
     return None
 
 
