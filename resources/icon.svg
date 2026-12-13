@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Geo3Law — 地理学第三定律工具</title>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="#12525c"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#0b353c" stroke-width="2"/>
+  <!-- similarity contours around the reference sample -->
+  <circle cx="24" cy="26" r="7.5" fill="none" stroke="#8fe3d2" stroke-width="2" opacity="0.35"/>
+  <circle cx="24" cy="26" r="13" fill="none" stroke="#8fe3d2" stroke-width="2" opacity="0.22"/>
+  <circle cx="24" cy="26" r="18.5" fill="none" stroke="#8fe3d2" stroke-width="2" opacity="0.12"/>
+  <!-- samples: two similar (teal), one dissimilar (orange) -->
+  <circle cx="24" cy="26" r="4.6" fill="#f2fbf9"/>
+  <circle cx="37" cy="21" r="3.6" fill="#8fe3d2"/>
+  <circle cx="33" cy="36" r="3.6" fill="#8fe3d2"/>
+  <circle cx="50" cy="44" r="3.9" fill="#ff9d4d"/>
+  <!-- link from the reference to its most similar neighbour -->
+  <line x1="27.4" y1="24.2" x2="34.2" y2="22.2" stroke="#f2fbf9" stroke-width="2" stroke-linecap="round"/>
+  <!-- tiny axis ticks hinting "geographic configuration" -->
+  <path d="M9 52 H24" stroke="#8fe3d2" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <path d="M9 52 V40" stroke="#8fe3d2" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+</svg>
