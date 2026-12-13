@@ -26,7 +26,7 @@ from qgis.core import (
 )
 
 from .. import params as LEX
-from ..compat import field_type
+from ..compat import field_type, qt_enum
 from ..core.design import (
     coverage as _coverage_z,
     greedy_maximin,
@@ -139,7 +139,7 @@ class RepresentAlgorithm(Geo3LawAlgorithm):
             out.setGeometry(feat.geometry())
             extra = scores.get(feat.id(), (None, None, None, None, None, None))
             out.setAttributes(list(feat.attributes()) + list(extra))
-            sink.addFeature(out, QgsFeatureSink.FastInsert)
+            sink.addFeature(out, qt_enum(QgsFeatureSink, "Flag", "FastInsert"))
 
         unused = int(np.count_nonzero(counts == 0))
         feedback.pushInfo("像元数 (pixels): %d   k=%d   Σrep_score=%.3f"
@@ -250,7 +250,7 @@ class SamplingAlgorithm(Geo3LawAlgorithm):
                 dist_of.get(fid, None),
                 cover_of.get(fid) if rank else None,
             ])
-            sink.addFeature(out, QgsFeatureSink.FastInsert)
+            sink.addFeature(out, qt_enum(QgsFeatureSink, "Flag", "FastInsert"))
 
         after = _coverage(Z, order, metric, cov_inv)
         spread = _spread(Z, order, metric, cov_inv)

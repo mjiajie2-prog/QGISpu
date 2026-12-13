@@ -18,7 +18,25 @@ heavy QGIS imports so it can be imported by the headless test runner.
 
 from __future__ import annotations
 
+import logging
 import os
+
+_LOGGER = logging.getLogger("Geo3Law")
+
+
+def log_warning(message):
+    """Report a recoverable plugin failure to Python and the QGIS log."""
+    text = str(message)
+    _LOGGER.warning(text)
+    try:
+        from qgis.core import Qgis, QgsMessageLog
+    except ImportError:
+        return
+    level = qt_enum(Qgis, "MessageLevel", "Warning", getattr(Qgis, "Warning", None))
+    if level is None:
+        raise RuntimeError("QGIS warning log level is unavailable")
+    QgsMessageLog.logMessage(text, "Geo3Law", level)
+
 
 # ---------------------------------------------------------------------------
 # QGIS version
@@ -149,21 +167,21 @@ def field_type(kind):
     }.get(kind, ("String", "QString"))
     try:
         from qgis.PyQt.QtCore import QMetaType
-
+    except ImportError:
+        QMetaType = None
+    if QMetaType is not None:
         holder = getattr(QMetaType, "Type", QMetaType)
         for name in names:
             if hasattr(holder, name):
                 return getattr(holder, name)
-    except Exception:
-        pass
     try:
         from qgis.PyQt.QtCore import QVariant
-
+    except ImportError:
+        QVariant = None
+    if QVariant is not None:
         for name in names:
             if hasattr(QVariant, name):
                 return getattr(QVariant, name)
-    except Exception:
-        pass
     return names[0]
 
 

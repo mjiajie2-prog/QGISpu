@@ -25,7 +25,7 @@ from qgis.core import (
 )
 
 from .. import params as LEX
-from ..compat import wkb_type
+from ..compat import qt_enum, wkb_type
 from ..core.cv import loo_cv, sensitivity_grid
 from ..core.similarity import SimilaritySpec
 from ..algorithms.common import (
@@ -138,7 +138,7 @@ class LooCvAlgorithm(Geo3LawAlgorithm):
             f.setAttributes([float(obs[i]), float(pred[i]),
                              float(pred[i]) - float(obs[i]),
                              float(unc[i]), float(sim_max[i]), int(extrap[i])])
-            sink.addFeature(f, QgsFeatureSink.FastInsert)
+            sink.addFeature(f, qt_enum(QgsFeatureSink, "Flag", "FastInsert"))
 
         m_fields = fields_from(METRIC_FIELDS)
         m_sink, m_dest = self.parameterAsSink(parameters, OUTPUT_METRICS, context, m_fields,
@@ -161,7 +161,7 @@ class LooCvAlgorithm(Geo3LawAlgorithm):
                 int(len(metrics.get("classes", []) or [])),
                 float(metrics.get("fallback_share", 0.0) or 0.0),
             ])
-            m_sink.addFeature(f, QgsFeatureSink.FastInsert)
+            m_sink.addFeature(f, qt_enum(QgsFeatureSink, "Flag", "FastInsert"))
 
         if data.target_type == "categorical":
             feedback.pushInfo("留一交叉验证 (LOO): n=%d  OA=%.4f  κ=%.4f  macro-F1=%.4f  k=%d"
@@ -298,7 +298,7 @@ class SensitivityAlgorithm(Geo3LawAlgorithm):
                 _num(score), 1 if i == 1 else 0,
                 _num(row.get("fallback_share"), 0.0),
             ])
-            sink.addFeature(f, QgsFeatureSink.FastInsert)
+            sink.addFeature(f, qt_enum(QgsFeatureSink, "Flag", "FastInsert"))
         feedback.pushInfo("前 5 个配置 (top 5 configurations):")
         for row in rows[:5]:
             feedback.pushInfo("  %-10s %-11s %-11s k=%2d bw=%.2f → %s=%.4f"

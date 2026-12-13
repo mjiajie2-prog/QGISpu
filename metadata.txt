@@ -3,7 +3,7 @@ name=Geo3Law — 地理学第三定律工具
 qgisMinimumVersion=3.34
 qgisMaximumVersion=3.99
 description=基于地理学第三定律（地理相似性）的空间预测、分类、采样与质控工具箱：8 个 Processing 算法 + 五步引导面板，仅依赖 QGIS 自带的 numpy/scipy。Similarity-based prediction, classification, sampling design and quality control for QGIS, after the Third Law of Geography (Zhu et al., 2018).
-version=0.1.3
+version=0.1.4
 author=莫佳杰
 email=mjiajie2@gmail.com
 about=地理学第三定律（Zhu et al., 2018）指出：地理环境越相似，目标属性越相似。
@@ -15,7 +15,7 @@ about=地理学第三定律（Zhu et al., 2018）指出：地理环境越相似�
     algorithms plus a five-step guided panel, with no dependency beyond the numpy and scipy
     shipped with QGIS.
     方法学提醒：相似度度量与隶属函数的选择会显著影响结果，请先运行"敏感性分析"再定稿。
-changelog=0.1.3 — 首个公开版本：8 个 Processing 算法与五步引导面板；修复目标字段 NULL 被误判为类别、top-k 并列规则对集合不成立、输出路径等于协变量时截断输入、取消后残留半成品栅格等 4 项严重问题，并补充 57 项对抗性回归用例。
+changelog=0.1.4 — 修复 Qt6 枚举兼容性；清理 Bandit 安全扫描告警，明确报告可恢复的元数据和界面错误。包含 0.1.3 的 8 个 Processing 算法与五步引导面板。
 tracker=https://github.com/mjiajie2-prog/QGISpu/issues
 repository=https://github.com/mjiajie2-prog/QGISpu
 homepage=https://github.com/mjiajie2-prog/QGISpu#readme

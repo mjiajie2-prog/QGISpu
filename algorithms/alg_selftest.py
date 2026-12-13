@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from qgis.core import QgsCoordinateReferenceSystem, QgsFeature, QgsFeatureSink
 
-from ..compat import wkb_type
+from ..compat import qt_enum, wkb_type
 from ..core.selftest import CASES, run_all, summary
 from .base import Geo3LawAlgorithm
 from .common import OUTPUT_TABLE, Progress, add_table_output, fail, fields_from
@@ -63,7 +63,7 @@ class SelfTestAlgorithm(Geo3LawAlgorithm):
                 _nan(r["value"]), _nan(r["reference"]), float(r["tolerance"]),
                 r["detail"],
             ])
-            sink.addFeature(f, QgsFeatureSink.FastInsert)
+            sink.addFeature(f, qt_enum(QgsFeatureSink, "Flag", "FastInsert"))
 
         s = summary(results)
         for r in results:

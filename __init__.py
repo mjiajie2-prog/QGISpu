@@ -8,7 +8,7 @@ works in a plain interpreter (used by CI and by ``qgis_process``).
 
 from __future__ import annotations
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 __author__ = "Geo3Law Contributors"
 __license__ = "GPL-2.0-or-later"
 

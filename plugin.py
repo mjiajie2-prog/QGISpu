@@ -22,7 +22,7 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QToolBar
 
-from .compat import QAction, qt_enum, resource_path
+from .compat import QAction, log_warning, qt_enum, resource_path
 from .provider import Geo3LawProvider
 
 MENU_NAME = "&Geo3Law"
@@ -57,8 +57,9 @@ class Geo3LawPlugin(object):
         try:
             self.provider = Geo3LawProvider()
             registry.addProvider(self.provider)
-        except Exception:
+        except Exception as exc:
             self.provider = None
+            log_warning("Could not register the Geo3Law Processing provider: %s" % exc)
 
     def unload(self):
         if self.iface is not None:
@@ -66,15 +67,15 @@ class Geo3LawPlugin(object):
                 try:
                     self.iface.removePluginMenu(MENU_NAME, action)
                     self.iface.removeToolBarIcon(action)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_warning("Could not remove Geo3Law menu action: %s" % exc)
             self.actions = []
             if self.toolbar is not None:
                 try:
                     self.iface.mainWindow().removeToolBar(self.toolbar)
                     self.toolbar.deleteLater()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_warning("Could not remove Geo3Law toolbar: %s" % exc)
                 self.toolbar = None
             if self.dock is not None:
                 try:
@@ -82,14 +83,14 @@ class Geo3LawPlugin(object):
                         self.dock.shutdown()    # drops the project signal
                     self.iface.removeDockWidget(self.dock)
                     self.dock.deleteLater()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_warning("Could not remove Geo3Law dock widget: %s" % exc)
                 self.dock = None
         if self.provider is not None:
             try:
                 QgsApplication.processingRegistry().removeProvider(self.provider)
-            except Exception:
-                pass
+            except Exception as exc:
+                log_warning("Could not unregister the Geo3Law Processing provider: %s" % exc)
             self.provider = None
 
     # -- UI ---------------------------------------------------------------
@@ -154,11 +155,12 @@ class Geo3LawPlugin(object):
             import processing
 
             processing.execAlgorithmDialog("geo3law:geo3law_predict", {})
-        except Exception:
+        except Exception as exc:
+            log_warning("Could not open the Geo3Law algorithm dialog: %s" % exc)
             try:
                 self.iface.showOptionsDialog()  # last resort: no silent failure
-            except Exception:
-                pass
+            except Exception as fallback_exc:
+                log_warning("Could not open QGIS options as a fallback: %s" % fallback_exc)
 
 
 __all__ = ["Geo3LawPlugin", "MENU_NAME"]

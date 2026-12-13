@@ -19,7 +19,7 @@ from qgis.core import QgsProcessingAlgorithm
 from qgis.PyQt.QtGui import QIcon
 
 from .. import __version__
-from ..compat import resource_path
+from ..compat import log_warning, resource_path
 from ..core import meta as META
 from .common import ALG_GROUP, ALG_GROUP_ID
 
@@ -94,12 +94,11 @@ class Geo3LawAlgorithm(QgsProcessingAlgorithm):
         self.remember(output_id, record)
         if not path or not record:
             return record
-        try:
-            if os.path.exists(str(path)):
-                META.write_sidecar(path, record)
-                META.embed_file_metadata(path, record)
-        except Exception:
-            pass
+        if os.path.exists(str(path)):
+            if META.write_sidecar(path, record) is None:
+                log_warning("Could not write Geo3Law provenance sidecar: %s" % path)
+            if not META.embed_file_metadata(path, record):
+                log_warning("Could not embed Geo3Law provenance metadata: %s" % path)
         return record
 
     # -- QGIS hooks -------------------------------------------------------
@@ -109,10 +108,7 @@ class Geo3LawAlgorithm(QgsProcessingAlgorithm):
             if not record:
                 continue
             layer = None
-            try:
-                layer = context.getMapLayer(out_id)
-            except Exception:
-                layer = None
+            layer = context.getMapLayer(out_id)
             if layer is not None:
                 META.annotate_layer(
                     layer, record,
@@ -121,11 +117,12 @@ class Geo3LawAlgorithm(QgsProcessingAlgorithm):
                 )
                 try:
                     self.style_layer(layer, out_id, record)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    log_warning("Could not style output layer %s: %s" % (out_id, exc))
             path = getattr(layer, "source", lambda: None)() if layer is not None else None
             if path:
-                self.save_record(path, record)
+                if self.save_record(path, record) is None:
+                    log_warning("Could not write Geo3Law provenance sidecar: %s" % path)
         return {}
 
     def style_layer(self, layer, output_id, record):

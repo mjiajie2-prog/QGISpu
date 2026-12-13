@@ -10,7 +10,8 @@ Two artefacts are written for each result:
    what the parameter "载入" (load) button of the Dock panel reads back.
 
 Both carry a SHA-1 fingerprint of the parameter block so two runs can be
-compared without diffing the whole JSON.
+compared without diffing the whole JSON. The digest is only a reproducible
+identifier, not a security or integrity check.
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ import datetime
 import hashlib
 import json
 import os
+
+from ..compat import log_warning
 
 PROP_KEY = "geo3law/params"
 PROP_VERSION = "geo3law/version"
@@ -36,10 +39,10 @@ def _jsonable(value):
 
 def fingerprint(payload):
     blob = json.dumps(_jsonable(payload), sort_keys=True, ensure_ascii=False)
-    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha1(blob.encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
 
 
-def build_record(algorithm, model_info=None, extra=None, version="0.1.0"):
+def build_record(algorithm, model_info=None, extra=None, version="0.1.4"):
     """Assemble the provenance record written next to / into every output."""
     rec = {
         "plugin": "Geo3Law",
@@ -151,11 +154,13 @@ def annotate_layer(layer, record, title=None, abstract=None):
     """
     if layer is None or record is None:
         return False
+    annotated = False
     try:
         layer.setCustomProperty(PROP_KEY, json.dumps(record, ensure_ascii=False, sort_keys=True))
         layer.setCustomProperty(PROP_VERSION, str(record.get("version", "")))
-    except Exception:
-        pass
+        annotated = True
+    except Exception as exc:
+        log_warning("Could not attach Geo3Law custom properties: %s" % exc)
     try:
         from qgis.core import QgsLayerMetadata
 
@@ -170,9 +175,10 @@ def annotate_layer(layer, record, title=None, abstract=None):
         md.addConstraint(QgsLayerMetadata.Constraint(
             "源数据与参数记录见同名 .geo3law.json 文件 (see sidecar for provenance)"))
         layer.setMetadata(md)
-    except Exception:
-        pass
-    return True
+        annotated = True
+    except Exception as exc:
+        log_warning("Could not attach Geo3Law layer metadata: %s" % exc)
+    return annotated
 
 
 _RUN_LABELS = [

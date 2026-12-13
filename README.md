@@ -41,7 +41,7 @@ Geo3Law 提供八个 Processing 算法加一个引导式面板：
 QGIS → 插件 → 管理并安装插件 → 搜索 "Geo3Law" → 安装
 ```
 
-或在“从 ZIP 安装”中选择发行包 `geo3law-0.1.3.zip`，或用命令行：
+或在“从 ZIP 安装”中选择发行包 `geo3law-0.1.4.zip`，或用命令行：
 
 ```bash
 qgis_process plugins enable geo3law
@@ -200,7 +200,7 @@ geo3law/
             sampling design for QGIS},
   author = {{Geo3Law Contributors}},
   year   = {2026},
-  version= {0.1.3},
+  version= {0.1.4},
   url    = {https://github.com/mjiajie2-prog/QGISpu}
 }
 ```

@@ -67,7 +67,7 @@ from qgis.PyQt.QtWidgets import (
 
 from .. import __version__
 from .. import params as LEX
-from ..compat import field_type, qt_enum
+from ..compat import field_type, log_warning, qt_enum
 from ..core import meta as META
 from ..core import qgis_io as qio
 from ..core.cv import loo_cv, sensitivity_grid
@@ -86,16 +86,14 @@ BAND_ROLE = int(USER_ROLE) + 1
 
 def _compact(widget):
     """Keep long bilingual labels from forcing a horizontal scrollbar."""
-    try:
-        widget.setSizeAdjustPolicy(qt_enum(QComboBox, "SizeAdjustPolicy",
-                                           "AdjustToMinimumContentsLengthWithIcon", 0))
-        widget.setMinimumContentsLength(8)
-        # ``Ignored`` horizontal policy is what actually stops a combo from
-        # claiming its full text width and pushing the panel into a scrollbar.
-        widget.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-        widget.setMinimumWidth(96)
-    except Exception:
-        pass
+    widget.setSizeAdjustPolicy(qt_enum(QComboBox, "SizeAdjustPolicy",
+                                       "AdjustToMinimumContentsLengthWithIcon", 0))
+    widget.setMinimumContentsLength(8)
+    # ``Ignored`` horizontal policy is what actually stops a combo from
+    # claiming its full text width and pushing the panel into a scrollbar.
+    widget.setSizePolicy(qt_enum(QSizePolicy, "Policy", "Ignored"),
+                         qt_enum(QSizePolicy, "Policy", "Fixed"))
+    widget.setMinimumWidth(96)
     return widget
 
 
@@ -104,7 +102,7 @@ class ComputeTask(QgsTask):
     """Thin ``QgsTask`` wrapper: the payload is a plain callable."""
 
     def __init__(self, description, payload):
-        super().__init__(description, QgsTask.CanCancel)
+        super().__init__(description, qt_enum(QgsTask, "Flag", "CanCancel"))
         self._payload = payload
         self.result = None
         self.error = None
@@ -322,12 +320,13 @@ class Geo3LawDock(QgsDockWidget):
 
     def _add_current(self):
         layer = self.iface.activeLayer() if self.iface is not None else None
-        if layer is not None and layer.type() == QgsMapLayer.RasterLayer:
+        if layer is not None and layer.type() == qt_enum(
+                QgsMapLayer, "LayerType", "RasterLayer"):
             self._append_covariate(layer)
 
     def _add_all_rasters(self):
         for layer in QgsProject.instance().mapLayers().values():
-            if layer.type() == QgsMapLayer.RasterLayer:
+            if layer.type() == qt_enum(QgsMapLayer, "LayerType", "RasterLayer"):
                 self._append_covariate(layer)
 
     def _append_covariate(self, layer):
@@ -709,8 +708,8 @@ class Geo3LawDock(QgsDockWidget):
         if error and self.iface is not None:
             try:
                 self.iface.messageBar().pushWarning("Geo3Law", message)
-            except Exception:
-                pass
+            except (AttributeError, RuntimeError, TypeError) as exc:
+                log_warning("Could not show a Geo3Law warning in the message bar: %s" % exc)
 
     # -- operations -------------------------------------------------------
     def run_loo(self):
@@ -827,8 +826,8 @@ class Geo3LawDock(QgsDockWidget):
                     float(value), QColor.fromHsvF((i / n) % 1.0, 0.62, 0.92), label))
             layer.setRenderer(QgsPalettedRasterRenderer(layer.dataProvider(), 3, classes))
             layer.triggerRepaint()
-        except Exception:
-            pass
+        except Exception as exc:
+            self._say("分类图层样式设置失败: %s" % exc, error=True)
 
     def run_sensitivity(self):
         try:
@@ -957,7 +956,7 @@ class Geo3LawDock(QgsDockWidget):
             result = QgsVectorFileWriter.writeAsVectorFormat(
                 mem, target, "UTF-8", mem.crs(), "GPKG")
             err = result[0] if isinstance(result, tuple) else result
-            written = (err == QgsVectorFileWriter.NoError)
+            written = (err == qt_enum(QgsVectorFileWriter, "WriterError", "NoError"))
             if not written:
                 self._log("写入 GPKG 失败 (code %s)，改用内存图层" % err)
         except Exception:

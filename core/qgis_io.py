@@ -45,7 +45,10 @@ def layer_crs(obj):
         if hasattr(obj, attr):
             try:
                 return getattr(obj, attr)()
-            except Exception:
+            except (AttributeError, RuntimeError) as exc:
+                from ..compat import log_warning
+
+                log_warning("Could not read layer CRS via %s: %s" % (attr, exc))
                 continue
     return None
 
@@ -75,16 +78,19 @@ def is_missing_value(value):
         return value != value            # NaN
     try:
         from qgis.core import NULL
-
+    except ImportError:
+        NULL = None
+    if NULL is not None:
         if value == NULL:
             return True
-    except Exception:
-        pass
     is_null = getattr(value, "isNull", None)
     if callable(is_null):
         try:
             return bool(is_null())
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError) as exc:
+            from ..compat import log_warning
+
+            log_warning("Could not inspect a QGIS null value: %s" % exc)
             return False
     return False
 
@@ -205,16 +211,21 @@ def read_samples(obj, stack, field_name=None, feedback=None):
 
 
 def is_text_field(field):
-    from qgis.PyQt.QtCore import QVariant
+    from ..compat import field_type, log_warning
 
-    try:
-        return int(field.type()) == int(QVariant.String)
-    except Exception:
-        pass
-    try:
-        return str(field.typeName()).lower() in ("string", "text")
-    except Exception:
-        return False
+    type_getter = getattr(field, "type", None)
+    if callable(type_getter):
+        try:
+            return int(type_getter()) == int(field_type("string"))
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+            log_warning("Could not inspect a field's Qt type: %s" % exc)
+    name_getter = getattr(field, "typeName", None)
+    if callable(name_getter):
+        try:
+            return str(name_getter()).lower() in ("string", "text")
+        except (AttributeError, RuntimeError, TypeError) as exc:
+            log_warning("Could not inspect a field's type name: %s" % exc)
+    return False
 
 
 def detect_target_type(fields, field_name, values):

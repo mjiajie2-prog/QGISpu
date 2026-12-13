@@ -20,6 +20,8 @@ import os
 
 import numpy as np
 
+from ..compat import log_warning
+
 try:  # pragma: no cover
     from osgeo import gdal, osr
 except Exception:  # pragma: no cover
@@ -278,8 +280,9 @@ class RasterWriter(object):
             if metadata:
                 try:
                     self.ds.SetMetadata({str(k): str(v) for k, v in metadata.items()})
-                except Exception:
-                    pass
+                except (RuntimeError, TypeError, ValueError) as exc:
+                    log_warning("Could not embed raster metadata in %s: %s" %
+                                (self.path, exc))
             self.ds.FlushCache()
             self.ds = None
 
